@@ -1,54 +1,169 @@
 <div class="available-missions-container">
   <header class="page-header">
-    <h1>🧠 Missions Disponibles</h1>
+    <h1>🧠 Missions</h1>
     <p>Trouvez la mission qui correspond à vos compétences et à vos envies.</p>
   </header>
 
-  <div class="search-filter-bar card">
-    <div class="search-input">
-      <span class="icon">🔍</span>
-      <input type="text" placeholder="Rechercher par titre ou lieu...">
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <button class="tab-btn" [class.active]="selectedTab === 'available'" (click)="switchTab('available')">
+      Missions Disponibles
+    </button>
+    <button class="tab-btn" [class.active]="selectedTab === 'assigned'" (click)="switchTab('assigned')">
+      Mes Missions Assignées
+    </button>
+  </div>
+
+  <!-- Available Missions Tab -->
+  <div class="tab-content" *ngIf="selectedTab === 'available'">
+    <div class="search-filter-bar card">
+      <div class="search-input">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Rechercher par titre ou lieu...">
+      </div>
+      <div class="filters">
+        <span class="filter-label">Filtrer par:</span>
+        <select>
+          <option>Toutes les compétences</option>
+        </select>
+      </div>
     </div>
-    <div class="filters">
-      <span class="filter-label">Filtrer par:</span>
-      <select>
-        <option>Toutes les compétences</option>
-      </select>
+
+    <div class="mission-grid" *ngIf="!loadingMissions; else loader">
+      <div class="mission-card card" *ngFor="let m of missions">
+        <div class="mission-image-placeholder">
+          <span class="category-icon">🥗</span>
+        </div>
+        <div class="mission-content">
+          <div class="mission-meta">
+            <span class="location">📍 {{ m.location }}</span>
+            <span class="date">📅 {{ m.date }}</span>
+          </div>
+          <h2 class="mission-title">{{ m.title }}</h2>
+          <div class="skills-required">
+            <span class="skill-tag" *ngFor="let s of m.requiredSkills">{{ s.name }}</span>
+          </div>
+          <div class="mission-footer">
+            <span class="duration">⏱️ {{ m.duration }} hours</span>
+            <button class="btn btn-primary" (click)="applyToMission(m.id!)">Postuler</button>
+            <button class="btn btn-secondary" (click)="viewDetails(m.id!)">View Details</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state card" *ngIf="missions.length === 0">
+        <span class="empty-icon">🏜️</span>
+        <p>Aucune nouvelle mission disponible pour le moment.</p>
+        <p class="subtitle">Revenez plus tard ou mettez à jour vos compétences.</p>
+      </div>
     </div>
   </div>
 
-  <div class="mission-grid" *ngIf="!loading; else loader">
-    <div class="mission-card card" *ngFor="let m of missions">
-      <div class="mission-image-placeholder">
-        <span class="category-icon">🥗</span>
+  <!-- Assigned Missions Tab -->
+  <div class="tab-content" *ngIf="selectedTab === 'assigned'">
+    <div class="mission-grid" *ngIf="!loadingAssigned; else loader">
+      <div class="mission-card card" *ngFor="let a of assignedMissions">
+        <div class="mission-image-placeholder assigned">
+          <span class="category-icon">✅</span>
+        </div>
+        <div class="mission-content">
+          <div class="mission-meta">
+            <span class="location">📍 {{ a.mission?.location }}</span>
+            <span class="date">📅 {{ a.mission?.date }}</span>
+            <span class="status-badge" [ngClass]="getAssignmentStatusClass(a)">
+              {{ getAssignmentStatus(a) }}
+            </span>
+          </div>
+          <h2 class="mission-title">{{ a.mission?.title }}</h2>
+          <div class="skills-required" *ngIf="a.mission?.requiredSkills">
+            <span class="skill-tag" *ngFor="let s of a.mission?.requiredSkills">{{ s.name }}</span>
+          </div>
+          <div class="mission-footer">
+            <span class="duration">⏱️ {{ a.mission?.duration }} hours</span>
+            <button class="btn btn-secondary" (click)="viewDetails(a.mission?.id!)">Détails</button>
+            <button class="btn btn-success" *ngIf="normalizeStatus(a.status) === 'ASSIGNED'" (click)="markAsCompleted(a.id!)">
+              Marquer Complétée
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="mission-content">
-        <div class="mission-meta">
-          <span class="location">📍 {{ m.location }}</span>
-          <span class="date">📅 {{ m.date }}</span>
-        </div>
-        <h2 class="mission-title">{{ m.title }}</h2>
-        <div class="skills-required">
-          <span class="skill-tag" *ngFor="let s of m.requiredSkills">{{ s.name }}</span>
-        </div>
-        <div class="mission-footer">
-          <span class="duration">⏱️ {{ m.duration }} hours</span>
-          <button class="btn btn-primary" (click)="applyToMission(m.id!)">Postuler</button>
-        </div>
-      </div>
-    </div>
 
-    <div class="empty-state card" *ngIf="missions.length === 0">
-      <span class="empty-icon">🏜️</span>
-      <p>Aucune nouvelle mission disponible pour le moment.</p>
-      <p class="subtitle">Revenez plus tard ou mettez à jour vos compétences.</p>
+      <div class="empty-state card" *ngIf="assignedMissions.length === 0">
+        <span class="empty-icon">📭</span>
+        <p>Aucune mission assignée pour le moment.</p>
+        <p class="subtitle">Postulez aux missions disponibles pour commencer.</p>
+      </div>
     </div>
   </div>
 
   <ng-template #loader>
     <div class="loader-container">
       <div class="spinner"></div>
-      <p>Recherche des missions...</p>
+      <p>Chargement...</p>
     </div>
   </ng-template>
+</div>
+
+<!-- Modal Détails Mission -->
+<div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>📋 Détails de la Mission</h2>
+      <button class="modal-close" (click)="closeDetailsModal()">✕</button>
+    </div>
+    <div class="modal-body" *ngIf="selectedMission">
+      <div class="detail-section">
+        <h3>📌 Informations</h3>
+        <div class="detail-row">
+          <span class="label">Titre:</span>
+          <span class="value">{{ selectedMission.title }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Lieu:</span>
+          <span class="value">📍 {{ selectedMission.location }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Date:</span>
+          <span class="value">📅 {{ selectedMission.date }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Durée:</span>
+          <span class="value">⏱️ {{ selectedMission.duration }}h</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Statut:</span>
+          <span class="value status-badge" [class.status-assigned]="selectedMission.status === 'ASSIGNED'" [class.status-completed]="selectedMission.status === 'COMPLETED_BY_VOLUNTEER' || selectedMission.status === 'COMPLETED'">
+            {{ selectedMission.status || 'PENDING' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-section" *ngIf="selectedMission.requiredSkills && selectedMission.requiredSkills.length > 0">
+        <h3>🎯 Compétences Requises</h3>
+        <div class="skills-list">
+          <span class="skill-tag" *ngFor="let skill of selectedMission.requiredSkills">
+            {{ skill.name }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmation Suppression -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+  <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header modal-header-warning">
+      <h2>⚠️ Confirmer la Suppression</h2>
+      <button class="modal-close" (click)="closeDeleteModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Êtes-vous sûr de vouloir supprimer cette mission ?</p>
+      <p class="warning-text">Cette action est irréversible.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+      <button class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+    </div>
+  </div>
 </div>

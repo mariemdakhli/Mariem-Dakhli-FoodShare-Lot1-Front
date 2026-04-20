@@ -1,1 +1,126 @@
-<p>volunteer-dashboard works!</p>
+<div class="dashboard-container" *ngIf="!loading; else loader">
+  <header class="dashboard-header">
+    <h1>👋 Bonjour, {{ user?.firstName }} !</h1>
+    <p class="subtitle">Voici votre tableau de bord bénévole</p>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card points-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-content">
+        <h3>Points</h3>
+        <p class="stat-value">{{ user?.points || 0 }}</p>
+        <p class="stat-label">Points gagnés</p>
+      </div>
+    </div>
+
+    <div class="stat-card hours-card">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-content">
+        <h3>Heures</h3>
+        <p class="stat-value">{{ user?.totalHours || 0 }}h</p>
+        <p class="stat-label">Heures de bénévolat</p>
+      </div>
+    </div>
+
+    <div class="stat-card badge-card">
+      <div class="stat-icon">{{ getBadgeIcon() }}</div>
+      <div class="stat-content">
+        <h3>Badge</h3>
+        <p class="stat-value" [style.color]="getBadgeColor()">{{ user?.badge || 'Aucun' }}</p>
+        <p class="stat-label">Niveau actuel</p>
+      </div>
+    </div>
+
+    <div class="stat-card missions-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3>Missions</h3>
+        <p class="stat-value">{{ activeMissions.length + completedMissions.length }}</p>
+        <p class="stat-label">{{ activeMissions.length }} en cours, {{ completedMissions.length }} terminées</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>📊 Répartition des Missions</h3>
+      </div>
+      <div class="chart-content">
+        <div class="bar-chart" *ngFor="let item of missionStatusData">
+          <div class="bar-label">{{ item.label }}</div>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width]="getBarWidth(item.value, activeMissions.length + completedMissions.length)" [style.background-color]="item.color"></div>
+          </div>
+          <div class="bar-value">{{ item.value }} ({{ getPercentage(item.value, activeMissions.length + completedMissions.length) }})</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>🏅 Progression Badge</h3>
+      </div>
+      <div class="chart-content">
+        <div class="progress-section">
+          <div class="progress-info">
+            <span class="progress-label">Prochain badge: {{ getNextBadgeName() }}</span>
+            <span class="progress-value">{{ badgeProgress.current }}h / {{ badgeProgress.next }}h</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" [style.width]="badgeProgress.percentage + '%'"></div>
+          </div>
+          <div class="progress-percentage">{{ roundPercentage(badgeProgress.percentage) }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="missions-section">
+    <div class="section-header">
+      <h2>🎯 Mes Missions</h2>
+      <a routerLink="/volunteer/available-missions" class="view-all-link">Voir toutes les missions →</a>
+    </div>
+
+    <div class="missions-grid">
+      <div class="mission-card" *ngIf="activeMissions.length > 0">
+        <h3>📌 Missions en cours</h3>
+        <p class="mission-count">{{ activeMissions.length }}</p>
+        <div class="mission-list">
+          <div class="mission-item" *ngFor="let mission of activeMissions.slice(0, 3)">
+            <span class="mission-title">{{ mission.mission.title }}</span>
+            <span class="mission-date">{{ mission.mission.date }}</span>
+          </div>
+        </div>
+        <a routerLink="/volunteer/my-missions" class="view-more">Voir plus →</a>
+      </div>
+
+      <div class="mission-card completed" *ngIf="completedMissions.length > 0">
+        <h3>✅ Missions terminées</h3>
+        <p class="mission-count">{{ completedMissions.length }}</p>
+        <div class="mission-list">
+          <div class="mission-item" *ngFor="let mission of completedMissions.slice(0, 3)">
+            <span class="mission-title">{{ mission.mission.title }}</span>
+            <span class="mission-date">{{ mission.mission.date }}</span>
+          </div>
+        </div>
+        <a routerLink="/volunteer/my-missions" class="view-more">Voir plus →</a>
+      </div>
+
+      <div class="mission-card empty" *ngIf="activeMissions.length === 0 && completedMissions.length === 0">
+        <h3>📭 Aucune mission</h3>
+        <p>Vous n'avez pas encore de missions.</p>
+        <a routerLink="/volunteer/available-missions" class="cta-button">Découvrir les missions</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loader>
+  <div class="loader-container">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+</ng-template>

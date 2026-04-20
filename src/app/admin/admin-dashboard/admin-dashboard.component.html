@@ -1,1 +1,148 @@
-<p>admin-dashboard works!</p>
+<div class="dashboard-container" *ngIf="!loading; else loader">
+  <header class="dashboard-header">
+    <h1>👨‍💼 Dashboard Admin</h1>
+    <p class="subtitle">Vue d'ensemble de la plateforme FoodShare</p>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card missions-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3>Missions</h3>
+        <p class="stat-value">{{ totalMissions }}</p>
+        <p class="stat-label">Missions totales</p>
+      </div>
+    </div>
+
+    <div class="stat-card pending-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <h3>En attente</h3>
+        <p class="stat-value">{{ pendingMissions }}</p>
+        <p class="stat-label">Missions disponibles</p>
+      </div>
+    </div>
+
+    <div class="stat-card completed-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3>Terminées</h3>
+        <p class="stat-value">{{ completedMissions }}</p>
+        <p class="stat-label">Missions complétées</p>
+      </div>
+    </div>
+
+    <div class="stat-card volunteers-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>Bénévoles</h3>
+        <p class="stat-value">{{ totalVolunteers }}</p>
+        <p class="stat-label">Volunteers inscrits</p>
+      </div>
+    </div>
+
+    <div class="stat-card assignments-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-content">
+        <h3>Assignations</h3>
+        <p class="stat-value">{{ totalAssignments }}</p>
+        <p class="stat-label">Total assignations</p>
+      </div>
+    </div>
+
+    <div class="stat-card verifications-card">
+      <div class="stat-icon">🔍</div>
+      <div class="stat-content">
+        <h3>Vérifications</h3>
+        <p class="stat-value">{{ pendingVerifications }}</p>
+        <p class="stat-label">En attente de vérification</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>📊 Répartition des Missions</h3>
+      </div>
+      <div class="chart-content">
+        <div class="bar-chart" *ngFor="let item of missionStatusData">
+          <div class="bar-label">{{ item.label }}</div>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width]="getBarWidth(item.value, totalMissions)" [style.background-color]="item.color"></div>
+          </div>
+          <div class="bar-value">{{ item.value }} ({{ getPercentage(item.value, totalMissions) }})</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>📈 Répartition des Assignations</h3>
+      </div>
+      <div class="chart-content">
+        <div class="bar-chart" *ngFor="let item of assignmentStatusData">
+          <div class="bar-label">{{ item.label }}</div>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width]="getBarWidth(item.value, totalAssignments)" [style.background-color]="item.color"></div>
+          </div>
+          <div class="bar-value">{{ item.value }} ({{ getPercentage(item.value, totalAssignments) }})</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>🏅 Distribution des Badges</h3>
+      </div>
+      <div class="chart-content">
+        <div class="bar-chart" *ngFor="let item of badgeDistribution">
+          <div class="bar-label">{{ item.label }}</div>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width]="getBarWidth(item.value, totalVolunteers)" [style.background-color]="item.color"></div>
+          </div>
+          <div class="bar-value">{{ item.value }} ({{ getPercentage(item.value, totalVolunteers) }})</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recent-section">
+    <div class="section-header">
+      <h2>📋 Assignations Récentes</h2>
+      <a routerLink="/admin/my-missions" class="view-all-link">Voir toutes →</a>
+    </div>
+
+    <div class="assignments-grid">
+      <div class="assignment-card" *ngFor="let assignment of recentAssignments">
+        <div class="assignment-header">
+          <h3>{{ assignment.mission.title }}</h3>
+          <span class="status-badge" [style.background-color]="getStatusColor(assignment.status) + '20'" [style.color]="getStatusColor(assignment.status)">
+            {{ assignment.status || 'PENDING' }}
+          </span>
+        </div>
+        <div class="assignment-details">
+          <p><strong>Bénévole:</strong> {{ assignment.user.firstName }} {{ assignment.user.lastName }}</p>
+          <p><strong>Date:</strong> {{ assignment.mission.date }}</p>
+          <p><strong>Lieu:</strong> {{ assignment.mission.location }}</p>
+        </div>
+        <div class="assignment-actions" *ngIf="assignment.status === 'COMPLETED_BY_VOLUNTEER'">
+          <a routerLink="/admin/my-missions" class="verify-btn">Vérifier →</a>
+        </div>
+      </div>
+
+      <div class="assignment-card empty" *ngIf="recentAssignments.length === 0">
+        <h3>📭 Aucune assignation</h3>
+        <p>Aucune assignation récente.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loader>
+  <div class="loader-container">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+</ng-template>

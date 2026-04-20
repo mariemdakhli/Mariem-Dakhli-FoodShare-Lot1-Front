@@ -17,10 +17,9 @@ export enum Badge {
 export interface Skill {
   id: number;
   name: string;
+  description?: string;
+  category?: string;
 }
-
-
-
 
 // User interface - correspond exactement à l'entité User du backend
 export interface User {
@@ -41,16 +40,13 @@ export interface User {
   profileImage?: string;
   skills?: Skill[];
   badge?: Badge;
-  // ⭐ AJOUTER CECI
   points?: number;
 }
 
 // AuthResponse - correspond au DTO du backend
 export interface AuthResponse {
   token: string;
-  firstName: string;
-  lastName: string;
-  role: Role;
+  user: UserResponse;
 }
 
 // LoginRequest - correspond au DTO du backend
@@ -64,25 +60,13 @@ export interface RegisterVolunteerRequest {
   firstName: string;
   lastName: string;
   email: string;
-  password: string;
+  password?: string;
   phoneNumber?: string;
   address?: string;
-  skillIds?: number[];  // Liste des IDs des compétences
+  skillIds?: number[];
 }
 
 // UserResponse - correspond au DTO du backend
-export interface UserResponse {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: string;
-  // ⭐ AJOUT OBLIGATOIRE
-  points?: number;
-}
-
-
-
 export interface UserResponse {
   id: number;
   firstName: string;
@@ -97,19 +81,10 @@ export interface UserResponse {
   emailVerified?: boolean;
   createdAt?: Date;
   profileImage?: string;
+  profilePicture?: string;
   skills?: Skill[];
   badge?: string;
   points?: number;
-  
-  
-
-    profilePicture?: string;  // ✅ Ajouté
-
-}
-
-export interface Skill {
-  id: number;
-  name: string;
 }
 
 export interface Mission {
@@ -131,38 +106,9 @@ export interface Assignment {
   assignedAt?: Date;
 }
 
-
-
-export interface Skill {
-  id: number;
-  name: string;
-  description?: string;
-  category?: string;
-}
-
-
-
 export interface UserProfile extends UserResponse {
   fullName?: string;
   initials?: string;
-}
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  user: UserResponse;
-}
-
-export interface RegisterVolunteerRequest {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber?: string;
-  address?: string;
 }
 
 export interface SetPasswordRequest {
