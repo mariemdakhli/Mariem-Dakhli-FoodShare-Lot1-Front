@@ -1,0 +1,190 @@
+<!-- Hero Section -->
+<section id="home" class="hero">
+  <div class="hero-content">
+    <h1>🍽️ FoodShare</h1>
+    <h2>Lutte contre le gaspillage alimentaire</h2>
+    <p>Connectez commerçants et associations pour redistribuer les surplus alimentaires</p>
+    <div class="hero-buttons">
+      <a routerLink="/register" class="btn-primary">Rejoindre FoodShare</a>
+      <a routerLink="/about" class="btn-secondary">En savoir plus</a>
+    </div>
+  </div>
+</section>
+
+<!-- Statistiques -->
+<section class="stats">
+  <div class="container">
+    <div class="stat-card" *ngFor="let stat of stats">
+      <div class="stat-number">{{ stat.number }}</div>
+      <div class="stat-label">{{ stat.label }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- Fonctionnalités -->
+<section class="features">
+  <div class="container">
+    <h2 class="section-title">Comment fonctionne FoodShare ?</h2>
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let feature of features">
+        <div class="feature-icon">{{ feature.icon }}</div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section À PROPOS - Version Pro -->
+<section id="about" class="about-pro">
+  <div class="container">
+    <div class="about-header">
+      <span class="about-badge">À propos</span>
+      <h2 class="section-title">Qui sommes-nous ?</h2>
+      <p class="section-subtitle">Une communauté engagée contre le gaspillage alimentaire</p>
+    </div>
+    
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🎯</div>
+        <h3>Notre Mission</h3>
+        <p>Réduire le gaspillage alimentaire de 50% d'ici 2030 en connectant les commerçants aux associations locales.</p>
+      </div>
+      
+      <div class="about-card">
+        <div class="about-icon">💡</div>
+        <h3>Notre Vision</h3>
+        <p>Un monde où aucun repas ne finit à la poubelle, et où chaque surplus nourrit une personne dans le besoin.</p>
+      </div>
+      
+      <div class="about-card">
+        <div class="about-icon">🤝</div>
+        <h3>Nos Valeurs</h3>
+        <p>Solidarité, transparence, efficacité et respect de l'environnement au cœur de chaque action.</p>
+      </div>
+    </div>
+    
+    <div class="about-stats">
+      <div class="about-stat-item">
+        <span class="about-stat-number">1 234+</span>
+        <span class="about-stat-label">KG sauvés</span>
+      </div>
+      <div class="about-stat-item">
+        <span class="about-stat-number">50+</span>
+        <span class="about-stat-label">Commerçants</span>
+      </div>
+      <div class="about-stat-item">
+        <span class="about-stat-number">30+</span>
+        <span class="about-stat-label">Associations</span>
+      </div>
+      <div class="about-stat-item">
+        <span class="about-stat-number">200+</span>
+        <span class="about-stat-label">Bénévoles</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section CONTACT - Version Pro -->
+<section id="contact" class="contact-pro">
+  <div class="container">
+    <div class="contact-header">
+      <span class="contact-badge">Contactez-nous</span>
+      <h2 class="section-title">Parlons de votre projet</h2>
+      <p class="section-subtitle">Une question ? Une suggestion ? Notre équipe vous répond dans les plus brefs délais.</p>
+    </div>
+    
+    <div class="contact-wrapper">
+      <!-- Informations de contact -->
+      <div class="contact-info-pro">
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div class="info-content">
+            <h4>Notre adresse</h4>
+            <p>123 Rue de la Solidarité<br>75001 Paris, France</p>
+          </div>
+        </div>
+        
+        <div class="info-card">
+          <div class="info-icon">📧</div>
+          <div class="info-content">
+            <h4>Email</h4>
+            <p>contact@foodshare.fr<br>support@foodshare.fr</p>
+          </div>
+        </div>
+        
+        <div class="info-card">
+          <div class="info-icon">📞</div>
+          <div class="info-content">
+            <h4>Téléphone</h4>
+            <p>+33 1 23 45 67 89<br>Lun-Ven : 9h-18h</p>
+          </div>
+        </div>
+        
+        <div class="social-pro">
+          <h4>Suivez-nous</h4>
+          <div class="social-icons">
+            <a href="#" class="social-circle">📘</a>
+            <a href="#" class="social-circle">🐦</a>
+            <a href="#" class="social-circle">📷</a>
+            <a href="#" class="social-circle">💼</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Formulaire de contact -->
+      <div class="contact-form-pro">
+        <form class="pro-form">
+          <div class="form-row-pro">
+            <div class="form-group-pro">
+              <label>Nom complet</label>
+              <input type="text" placeholder="Jean Dupont" class="pro-input">
+            </div>
+            <div class="form-group-pro">
+              <label>Email</label>
+              <input type="email" placeholder="jean@exemple.com" class="pro-input">
+            </div>
+          </div>
+          
+          <div class="form-row-pro">
+            <div class="form-group-pro">
+              <label>Téléphone</label>
+              <input type="tel" placeholder="06 12 34 56 78" class="pro-input">
+            </div>
+            <div class="form-group-pro">
+              <label>Objet</label>
+              <select class="pro-select">
+                <option value="">Sélectionnez un sujet</option>
+                <option value="don">Faire un don</option>
+                <option value="partenariat">Devenir partenaire</option>
+                <option value="volunteer">Devenir bénévole</option>
+                <option value="autre">Autre demande</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group-pro">
+            <label>Message</label>
+            <textarea rows="5" placeholder="Décrivez votre demande..." class="pro-textarea"></textarea>
+          </div>
+          
+          <button type="submit" class="btn-submit-pro">
+            <span>Envoyer le message</span>
+            <span class="btn-icon">→</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="cta">
+  <div class="container">
+    <h2>Prêt à rejoindre l'aventure ?</h2>
+    <p>Inscrivez-vous dès maintenant et commencez à lutter contre le gaspillage alimentaire</p>
+    <div class="cta-buttons">
+      <a routerLink="/register" class="btn-cta-primary">Je m'inscris</a>
+    </div>
+  </div>
+</section>

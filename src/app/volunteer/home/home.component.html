@@ -1,0 +1,91 @@
+<div class="volunteer-home">
+
+  <!-- Welcome Card -->
+  <section class="welcome-card card premium-gradient">
+
+    <div class="welcome-text">
+      <h1>👋 Bonjour, {{ currentUser?.firstName }}</h1>
+      <p>Tu fais un travail formidable. Continue ton impact 💚</p>
+
+      <div class="user-stats-mini">
+
+        <div class="stat-item">
+          <span class="stat-icon">🏅</span>
+          <span class="stat-val">{{ currentUser?.badge }}</span>
+          <span class="stat-label">Badge</span>
+        </div>
+
+        <div class="stat-item">
+  <span class="stat-icon">⭐</span>
+  <span class="stat-val">{{ currentUser?.points || 0 }}</span>
+  <span class="stat-label">Points</span>
+</div>
+
+        <div class="stat-item border-left">
+          <span class="stat-icon">⏱️</span>
+          <span class="stat-val">{{ currentUser?.totalHours }}h</span>
+          <span class="stat-label">Total Heures</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="welcome-action">
+      <button class="btn btn-white"
+              routerLink="/volunteer/available-missions">
+        Voir missions
+      </button>
+    </div>
+
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-grid">
+
+    <div class="stat-card card">
+      <span>Missions assignées</span>
+      <h2>{{ activeMissionsCount }}</h2>
+    </div>
+
+    <div class="stat-card card">
+      <span>Missions complétées</span>
+      <h2>{{ completedMissionsCount }}</h2>
+    </div>
+
+    <div class="stat-card card">
+      <span>Matching moyen</span>
+      <h2>{{ averageMatchingScore }}%</h2>
+    </div>
+
+    <div class="stat-card card">
+      <span>Disponibilité</span>
+      <button (click)="toggleAvailability()">
+        {{ isAvailable ? 'ON' : 'OFF' }}
+      </button>
+    </div>
+
+  </section>
+
+  <!-- RECOMMANDATIONS -->
+  <section>
+    <h2>🚀 Missions recommandées</h2>
+
+    <div *ngIf="!loading; else loader">
+
+      <div *ngFor="let m of recommendedMissions" class="card">
+        <h3>{{ m.title }}</h3>
+        <p>📍 {{ m.location }}</p>
+        <p>📅 {{ m.date }}</p>
+        <p>⏱️ {{ m.duration }}h</p>
+        <p>🎯 {{ m.score * 100 | number:'1.0-0' }}%</p>
+      </div>
+
+    </div>
+
+    <ng-template #loader>
+      <p>Chargement...</p>
+    </ng-template>
+
+  </section>
+
+</div>

@@ -1,0 +1,131 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-header">
+      <div class="logo">
+        <i class="fas fa-utensils logo-icon"></i>
+        <span class="logo-text">FoodShare</span>
+      </div>
+      <h2>Créer un compte</h2>
+      <p>Rejoignez la lutte anti-gaspillage</p>
+    </div>
+    
+    <div *ngIf="errorMessage" class="error-alert">
+      <i class="fas fa-exclamation-triangle"></i> {{ errorMessage }}
+    </div>
+    
+    <div *ngIf="successMessage" class="success-alert">
+      <i class="fas fa-check-circle"></i> {{ successMessage }}
+    </div>
+    
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      
+      <div class="form-grid">
+        <div class="input-group">
+          <label><i class="fas fa-user"></i> Prénom</label>
+          <input type="text" formControlName="firstName" placeholder="Prénom">
+          <small class="error-text" *ngIf="submitted && registerForm.get('firstName')?.errors?.['required']">Prénom requis</small>
+          <small class="error-text" *ngIf="submitted && registerForm.get('firstName')?.errors?.['minlength']">Minimum 2 caractères</small>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-tag"></i> Nom</label>
+          <input type="text" formControlName="lastName" placeholder="Nom">
+          <small class="error-text" *ngIf="submitted && registerForm.get('lastName')?.errors?.['required']">Nom requis</small>
+          <small class="error-text" *ngIf="submitted && registerForm.get('lastName')?.errors?.['minlength']">Minimum 2 caractères</small>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" formControlName="email" placeholder="votre@email.com">
+          <small class="error-text" *ngIf="submitted && registerForm.get('email')?.errors?.['required']">Email requis</small>
+          <small class="error-text" *ngIf="submitted && registerForm.get('email')?.errors?.['email']">Email invalide</small>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-globe"></i> Pays</label>
+          <div class="custom-country-dropdown" [class.open]="isCountryDropdownOpen">
+            <!-- Dropdown Trigger -->
+            <div class="country-dropdown-trigger" (click)="toggleCountryDropdown()">
+              <span class="selected-text" [class.placeholder]="!selectedCountry">
+                <img *ngIf="selectedCountry" [src]="selectedCountry.flag" alt="" class="trigger-flag">
+                {{ getSelectedCountryName() }}
+              </span>
+              <i class="fas fa-chevron-down dropdown-arrow" [class.rotate]="isCountryDropdownOpen"></i>
+            </div>
+            
+            <!-- Dropdown Menu (opens downward) -->
+            <div class="country-dropdown-menu" *ngIf="isCountryDropdownOpen">
+              <!-- Search Input -->
+              <div class="country-search">
+                <i class="fas fa-search search-icon"></i>
+                <input 
+                  type="text" 
+                  class="country-search-input" 
+                  placeholder="Rechercher un pays..."
+                  [value]="countrySearchQuery"
+                  (input)="onCountrySearch($event)"
+                  (click)="$event.stopPropagation()">
+              </div>
+              
+              <!-- Country List -->
+              <div class="country-list">
+                <div 
+                  *ngFor="let country of filteredCountries" 
+                  class="country-option"
+                  [class.selected]="selectedCountry?.code === country.code"
+                  (click)="selectCountry(country)">
+                  <img [src]="country.flag" alt="" class="option-flag">
+                  <span class="country-name">{{ country.name }}</span>
+                  <span class="country-phone">{{ country.phoneCode }}</span>
+                </div>
+                <div *ngIf="filteredCountries.length === 0" class="no-results">
+                  Aucun pays trouvé
+                </div>
+              </div>
+            </div>
+          </div>
+          <small class="error-text" *ngIf="submitted && registerForm.get('country')?.errors?.['required']">Pays requis</small>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label><i class="fas fa-phone"></i> Téléphone</label>
+          <div class="phone-input-wrapper">
+            <span class="country-code-display" *ngIf="selectedCountry">
+              <img [src]="selectedCountry.flag" alt="" class="flag-img">
+              <span class="code">{{ selectedCountry.phoneCode }}</span>
+            </span>
+            <span class="country-code-placeholder" *ngIf="!selectedCountry">📞</span>
+            <input type="tel" formControlName="phoneNumber" [placeholder]="getPhonePlaceholder()" class="phone-input" [class.with-country]="selectedCountry">
+          </div>
+          <small class="error-text" *ngIf="submitted && registerForm.get('phoneNumber')?.errors?.['required']">Téléphone requis</small>
+          <small class="error-text" *ngIf="submitted && registerForm.get('phoneNumber')?.errors?.['pattern']">Format de téléphone invalide</small>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-map-marker-alt"></i> Adresse</label>
+          <input type="text" formControlName="address" placeholder="Ville, Rue...">
+        </div>
+      </div>
+
+     
+
+      
+
+      <div class="terms-check">
+        <input type="checkbox" id="terms" formControlName="acceptTerms">
+        <label for="terms">J'accepte les <a href="#">conditions</a></label>
+        <small class="error-text" *ngIf="submitted && registerForm.get('acceptTerms')?.errors?.['required']">Vous devez accepter les conditions</small>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="registerForm.invalid || isLoading">
+        <span *ngIf="!isLoading">S'inscrire</span>
+        <div *ngIf="isLoading" class="loader"></div>
+      </button>
+    </form>
+
+    <div class="footer-link">
+      Déjà inscrit ? <a routerLink="/login">Connectez-vous</a>
+    </div>
+  </div>
+</div>

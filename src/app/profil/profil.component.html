@@ -1,0 +1,136 @@
+<div class="profile-container" *ngIf="userProfile">
+  <div class="profile-header">
+    <div class="avatar-section">
+      <div class="avatar" (click)="fileInput.click()">
+        <img *ngIf="userProfile.profilePicture" 
+             [src]="userProfile.profilePicture" 
+             [alt]="userProfile.firstName">
+        <div *ngIf="!userProfile.profilePicture" class="avatar-placeholder">
+          {{ userProfile.firstName?.charAt(0) || '' }}{{ userProfile.lastName?.charAt(0) || '' }}
+        </div>
+        <div class="avatar-overlay">
+          <i class="fas fa-camera"></i>
+        </div>
+      </div>
+      <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+      
+      <h2>{{ userProfile.firstName }} {{ userProfile.lastName }}</h2>
+      <span class="role-badge" [class.admin]="userProfile.role === 'ADMIN'">
+        {{ userProfile.role === 'ADMIN' ? 'Administrateur' : 'Bénévole' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="profile-info">
+    <!-- Informations personnelles -->
+    <div class="info-card">
+      <h3>Informations personnelles</h3>
+      
+      <div *ngIf="!editMode" class="info-grid">
+        <div class="info-item">
+          <label>Nom</label>
+          <p>{{ userProfile.lastName || 'Non renseigné' }}</p>
+        </div>
+        <div class="info-item">
+          <label>Prénom</label>
+          <p>{{ userProfile.firstName || 'Non renseigné' }}</p>
+        </div>
+        <div class="info-item">
+          <label>Email</label>
+          <p>{{ userProfile.email }}</p>
+        </div>
+        <div class="info-item">
+          <label>Téléphone</label>
+          <p>{{ userProfile.phoneNumber || 'Non renseigné' }}</p>
+        </div>
+        <div class="info-item">
+          <label>Adresse</label>
+          <p>{{ userProfile.address || 'Non renseignée' }}</p>
+        </div>
+        <div class="info-item">
+          <label>Disponibilité</label>
+          <p>{{ available ? '✅ Disponible' : '❌ Non disponible' }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="editMode" class="info-grid">
+        <div class="info-item">
+          <label>Nom</label>
+          <input type="text" [(ngModel)]="editedProfile.lastName" class="edit-input" placeholder="Votre nom">
+        </div>
+        <div class="info-item">
+          <label>Prénom</label>
+          <input type="text" [(ngModel)]="editedProfile.firstName" class="edit-input" placeholder="Votre prénom">
+        </div>
+        <div class="info-item">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="editedProfile.email" class="edit-input" placeholder="votre@email.com">
+        </div>
+        <div class="info-item">
+          <label>Téléphone</label>
+          <input type="tel" [(ngModel)]="editedProfile.phoneNumber" class="edit-input" placeholder="06 XX XX XX XX">
+        </div>
+        <div class="info-item">
+          <label>Adresse</label>
+          <input type="text" [(ngModel)]="editedProfile.address" class="edit-input" placeholder="Votre adresse">
+        </div>
+        <div class="info-item">
+          <label>Disponibilité</label>
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="available">
+            Disponible pour des missions
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-buttons">
+      <button *ngIf="!editMode" class="edit-btn" (click)="toggleEditMode()">
+        ✏️ Modifier le profil
+      </button>
+      <div *ngIf="editMode" class="edit-actions">
+        <button class="save-btn" (click)="saveProfile()">
+          💾 Enregistrer
+        </button>
+        <button class="cancel-btn" (click)="cancelEdit()">
+          ❌ Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Compétences -->
+    <div class="skills-card">
+      <div class="section-header">
+        <h3>🧠 Mes Compétences</h3>
+        <button class="add-btn" (click)="showSkillSelector = !showSkillSelector">
+          {{ showSkillSelector ? '❌ Fermer' : '➕ Ajouter' }}
+        </button>
+      </div>
+
+      <!-- Sélecteur de compétences -->
+      <div *ngIf="showSkillSelector" class="skill-selector">
+        <div class="skill-grid">
+          <div *ngFor="let skill of skills" 
+               class="skill-item"
+               [class.selected]="isSelected(skill.id)"
+               (click)="toggleSkill(skill.id)">
+            <span>{{ skill.name }}</span>
+            <span *ngIf="isSelected(skill.id)">✓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compétences sélectionnées -->
+      <div class="skills-list">
+        <span *ngFor="let skillId of selectedSkills" class="skill-chip">
+          {{ getSkillName(skillId) }}
+          <button (click)="removeSkill(skillId)">×</button>
+        </span>
+        <p *ngIf="selectedSkills.length === 0" class="empty">
+          Aucune compétence sélectionnée
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

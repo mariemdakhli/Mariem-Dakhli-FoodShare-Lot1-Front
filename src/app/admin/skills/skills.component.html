@@ -1,0 +1,86 @@
+<div class="skills-container">
+
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="showSuccessMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2>🧠 Skills Management</h2>
+    <p>Manage skills used for mission matching</p>
+  </div>
+
+  <!-- ADD SKILL -->
+  <div class="add-box">
+    <input
+      type="text"
+      placeholder="Enter new skill..."
+      [(ngModel)]="newSkill"
+    />
+
+    <button (click)="addSkill()">➕ Add Skill</button>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-box">
+    <input
+      type="text"
+      placeholder="Search skill..."
+      [(ngModel)]="searchText"
+    />
+  </div>
+
+  <!-- TABLE -->
+  <table class="skills-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Skill Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let skill of filteredSkills()">
+        <td>{{ skill.id }}</td>
+        <td>{{ skill.name }}</td>
+        <td>
+          <button class="icon-btn edit-btn" (click)="editSkill(skill)">✏</button>
+          <button class="icon-btn delete-btn" (click)="deleteSkill(skill.id)">🗑</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="delete-modal" *ngIf="showDeleteConfirmModal">
+    <div class="modal-content delete-modal-content">
+      <div class="modal-icon">⚠️</div>
+      <h3>Confirm Deletion</h3>
+      <p>Are you sure you want to delete the skill "<strong>{{ skillToDelete?.name }}</strong>"?</p>
+      <p class="warning-text">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="cancelDelete()">Cancel</button>
+        <button class="delete-confirm-btn" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="edit-modal" *ngIf="showEditModal">
+    <div class="modal-content">
+      <h3>Edit Skill</h3>
+      <input
+        type="text"
+        [(ngModel)]="editedSkillName"
+        placeholder="Skill name"
+      />
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+        <button class="save-btn" (click)="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+
+</div>

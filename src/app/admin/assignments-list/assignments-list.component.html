@@ -1,0 +1,116 @@
+<div class="assignments-container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1>📋 Suivi des assignations</h1>
+    <p>Visualisez tous les volontaires assignés aux missions et leur progression</p>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="🔍 Rechercher..." 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearch()">
+    </div>
+
+    <div class="filter-group">
+      <label>Filtrer :</label>
+      <select [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+        <option *ngFor="let opt of statusOptions" [value]="opt.value">
+          {{ opt.label }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    Chargement...
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card" *ngIf="!isLoading">
+    <table class="assignments-table">
+
+      <thead>
+        <tr>
+          <th>Volontaire</th>
+          <th>Mission</th>
+          <th>Lieu</th>
+          <th>Date</th>
+          <th>Durée</th>
+          <th>Statut</th>
+          <th>Action</th> <!-- ✅ nouvelle colonne -->
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let assignment of filteredAssignments">
+
+          <!-- VOLUNTEER -->
+          <td>
+            <strong>{{ getVolunteerName(assignment.user) }}</strong><br>
+            <small>{{ assignment.user.email }}</small>
+          </td>
+
+          <!-- MISSION -->
+          <td>{{ assignment.mission.title }}</td>
+
+          <td>📍 {{ assignment.mission.location }}</td>
+          <td>📅 {{ assignment.mission.date | date:'dd/MM/yyyy' }}</td>
+          <td>⏱️ {{ assignment.mission.duration }}h</td>
+
+          <!-- STATUS -->
+          <td>
+            <span [class]="getAssignmentStatusClass(assignment)">
+              {{ getAssignmentStatus(assignment) }}
+            </span>
+          </td>
+
+          <!-- ACTION -->
+          <td>
+
+            <!-- bouton vérifier -->
+            <button 
+              *ngIf="assignment.status === 'COMPLETED_BY_VOLUNTEER'"
+              class="btn-verify"
+              (click)="verifyAssignment(assignment.id)">
+              ✅ Vérifier
+            </button>
+
+            <!-- déjà vérifié -->
+            <span *ngIf="assignment.status === 'VERIFIED_BY_ADMIN'">
+              ✔️ Validée
+            </span>
+
+          </td>
+
+        </tr>
+
+        <!-- EMPTY -->
+        <tr *ngIf="filteredAssignments.length === 0">
+          <td colspan="7">Aucune assignation</td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- STATS -->
+  <div class="summary-stats" *ngIf="assignments.length">
+
+  <div>Total : {{ assignments.length }}</div>
+
+  <div>Terminées : {{ getVerifiedCount() }}</div>
+
+  <div>En cours : {{ getAssignedCount() }}</div>
+
+  <div>En attente : {{ getPendingCount() }}</div>
+
+</div>
+
+</div>

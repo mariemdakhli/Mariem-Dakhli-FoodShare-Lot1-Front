@@ -1,0 +1,183 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- Logo -->
+    <a routerLink="/" class="logo">
+      <span class="logo-icon">🍽️</span>
+      <span class="logo-text">FoodShare</span>
+    </a>
+    
+    <!-- Menu principal Desktop -->
+    <div class="nav-links">
+      
+      <!-- ========== LIENS POUR ADMIN (voit tout) ========== -->
+      <ng-container *ngIf="!isLoggedIn() || isAdmin()">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+          Accueil
+        </a>
+        <a (click)="scrollToSection('dons')" class="nav-link">Dons</a>
+        <a (click)="scrollToSection('associations')" class="nav-link">Associations</a>
+        <a (click)="scrollToSection('benevoles')" class="nav-link">Bénévoles</a>
+        <a (click)="scrollToSection('about')" class="nav-link">À propos</a>
+        <a (click)="scrollToSection('contact')" class="nav-link">Contact</a>
+      </ng-container>
+      
+      <!-- ========== LIENS POUR BÉNÉVOLE (version simplifiée) ========== -->
+      <ng-container *ngIf="isLoggedIn() && isVolunteer()">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+          Accueil
+        </a>
+        <a routerLink="/volunteer/dashboard" class="nav-link-volunteer" routerLinkActive="active">
+          📊 Dashboard
+        </a>
+        <a routerLink="/my-missions" class="nav-link-volunteer" routerLinkActive="active">
+          📋 Mes missions
+        </a>
+        <a routerLink="/my-dons" class="nav-link-volunteer" routerLinkActive="active">
+          📦 Mes dons
+        </a>
+        <a routerLink="/my-badges" class="nav-link-volunteer" routerLinkActive="active">
+          🏅 Mes badges
+        </a>
+        <a (click)="scrollToSection('contact')" class="nav-link">Contact</a>
+      </ng-container>
+      
+      <!-- ========== MENU ADMIN SPÉCIFIQUE ========== -->
+      <ng-container *ngIf="isLoggedIn() && isAdmin()">
+        <div class="nav-divider"></div>
+  <a routerLink="/admin/dashboard" class="nav-link-admin" routerLinkActive="active">
+    👑 Dashboard Admin
+  </a>
+        <a routerLink="/admin/users" class="nav-link-admin" routerLinkActive="active">
+          👥 Utilisateurs
+        </a>
+        <!-- Pour ADMIN -->
+<a routerLink="/admin/missions" class="nav-link-admin" routerLinkActive="active">
+  📋 Missions
+</a>
+      </ng-container>
+    </div>
+    
+    <!-- Section droite -->
+    <div class="nav-actions">
+      <ng-container *ngIf="!isLoggedIn(); else loggedIn">
+        <a routerLink="/login" class="btn-login">Connexion</a>
+        <a routerLink="/register" class="btn-register">Inscription</a>
+      </ng-container>
+      
+      <ng-template #loggedIn>
+        <div *ngIf="isVolunteer()" class="points-badge">
+          <span class="star-icon">⭐</span>
+          <span class="points-value">{{ userPoints }} pts</span>
+        </div>
+        
+        <div *ngIf="isAdmin()" class="admin-badge-header">
+          <span class="admin-icon">👑</span>
+          <span class="admin-text">Admin</span>
+        </div>
+        
+        <div class="user-menu" (click)="toggleUserMenu()">
+          <div class="user-avatar">{{ getUserInitials() }}</div>
+          <span class="user-name">{{ getUserName() }}</span>
+          <span class="dropdown-arrow">▼</span>
+        </div>
+        
+        <div class="dropdown-menu" *ngIf="showUserMenu">
+          <div class="user-info-dropdown">
+            <div class="dropdown-avatar">{{ getUserInitials() }}</div>
+            <div class="dropdown-details">
+              <strong>{{ getUserName() }}</strong>
+              <small>{{ getUserEmail() }}</small>
+              <span class="role-badge" [class.admin]="isAdmin()" [class.volunteer]="isVolunteer()">
+                {{ isAdmin() ? 'Administrateur' : 'Bénévole' }}
+              </span>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          
+          <ng-container *ngIf="isAdmin()">
+            <a routerLink="/admin/dashboard"><span>📊</span> Dashboard</a>
+            <a routerLink="/admin/users"><span>👥</span> Utilisateurs</a>
+            <a routerLink="/admin/missions"><span>📋</span> Missions</a>
+          </ng-container>
+          
+          <ng-container *ngIf="isVolunteer()">
+            <a routerLink="/volunteer/dashboard"><span>📊</span> Mon dashboard</a>
+            <a routerLink="/my-missions"><span>📋</span> Mes missions</a>
+            <a routerLink="/my-dons"><span>📦</span> Mes dons</a>
+            <a routerLink="/my-badges"><span>🏅</span> Mes badges</a>
+          </ng-container>
+          
+          <div class="dropdown-divider"></div>
+          <a routerLink="/profile"><span>👤</span> Mon profil</a>
+          <a routerLink="/settings"><span>⚙️</span> Paramètres</a>
+          <div class="dropdown-divider"></div>
+          <button (click)="logout()" class="logout-btn"><span>🚪</span> Déconnexion</button>
+        </div>
+      </ng-template>
+    </div>
+    
+    <!-- Menu burger mobile -->
+    <div class="burger-menu" (click)="toggleMobileMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+  
+  <!-- Menu mobile -->
+  <div class="mobile-menu" [class.open]="mobileMenuOpen">
+    
+    <!-- Menu mobile pour ADMIN -->
+    <ng-container *ngIf="!isLoggedIn() || isAdmin()">
+      <a routerLink="/" (click)="closeMobileMenu()">Accueil</a>
+      <a (click)="scrollToSection('dons'); closeMobileMenu()">Dons</a>
+      <a (click)="scrollToSection('associations'); closeMobileMenu()">Associations</a>
+      <a (click)="scrollToSection('benevoles'); closeMobileMenu()">Bénévoles</a>
+      <a (click)="scrollToSection('about'); closeMobileMenu()">À propos</a>
+      <a (click)="scrollToSection('contact'); closeMobileMenu()">Contact</a>
+    </ng-container>
+    
+    <!-- Menu mobile pour BÉNÉVOLE -->
+    <ng-container *ngIf="isLoggedIn() && isVolunteer()">
+      <a routerLink="/" (click)="closeMobileMenu()">Accueil</a>
+      <a routerLink="/volunteer/dashboard" (click)="closeMobileMenu()">📊 Dashboard</a>
+      <a routerLink="/my-missions" (click)="closeMobileMenu()">📋 Mes missions</a>
+      <a routerLink="/my-dons" (click)="closeMobileMenu()">📦 Mes dons</a>
+      <a routerLink="/my-badges" (click)="closeMobileMenu()">🏅 Mes badges</a>
+      <a (click)="scrollToSection('contact'); closeMobileMenu()">Contact</a>
+    </ng-container>
+    
+    <!-- Menu ADMIN spécifique mobile -->
+    <ng-container *ngIf="isLoggedIn() && isAdmin()">
+      <div class="mobile-divider"></div>
+      <a routerLink="/admin/dashboard" (click)="closeMobileMenu()">📊 Dashboard</a>
+      <a routerLink="/admin/users" (click)="closeMobileMenu()">👥 Utilisateurs</a>
+      <a routerLink="/admin/missions" (click)="closeMobileMenu()">📋 Missions</a>
+    </ng-container>
+    
+    <ng-container *ngIf="isLoggedIn()">
+      <div class="mobile-divider"></div>
+      <a routerLink="/profile" (click)="closeMobileMenu()">👤 Mon profil</a>
+      <a routerLink="/settings" (click)="closeMobileMenu()">⚙️ Paramètres</a>
+    </ng-container>
+    
+    <ng-container *ngIf="!isLoggedIn(); else mobileLoggedIn">
+      <div class="mobile-buttons">
+        <a routerLink="/login" class="mobile-login" (click)="closeMobileMenu()">Connexion</a>
+        <a routerLink="/register" class="mobile-register" (click)="closeMobileMenu()">Inscription</a>
+      </div>
+    </ng-container>
+    
+    <ng-template #mobileLoggedIn>
+      <div class="mobile-user-info">
+        <div class="mobile-user-avatar">{{ getUserInitials() }}</div>
+        <div class="mobile-user-name">{{ getUserName() }}</div>
+        <div class="mobile-user-email">{{ getUserEmail() }}</div>
+        <div class="mobile-user-role" [class.admin]="isAdmin()" [class.volunteer]="isVolunteer()">
+          {{ isAdmin() ? '👑 Administrateur' : '💚 Bénévole' }}
+        </div>
+        <button (click)="logout(); closeMobileMenu()" class="mobile-logout">Déconnexion</button>
+      </div>
+    </ng-template>
+  </div>
+</nav>

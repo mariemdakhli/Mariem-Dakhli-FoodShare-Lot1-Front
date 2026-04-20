@@ -1,0 +1,54 @@
+<div class="available-missions-container">
+  <header class="page-header">
+    <h1>🧠 Missions Disponibles</h1>
+    <p>Trouvez la mission qui correspond à vos compétences et à vos envies.</p>
+  </header>
+
+  <div class="search-filter-bar card">
+    <div class="search-input">
+      <span class="icon">🔍</span>
+      <input type="text" placeholder="Rechercher par titre ou lieu...">
+    </div>
+    <div class="filters">
+      <span class="filter-label">Filtrer par:</span>
+      <select>
+        <option>Toutes les compétences</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mission-grid" *ngIf="!loading; else loader">
+    <div class="mission-card card" *ngFor="let m of missions">
+      <div class="mission-image-placeholder">
+        <span class="category-icon">🥗</span>
+      </div>
+      <div class="mission-content">
+        <div class="mission-meta">
+          <span class="location">📍 {{ m.location }}</span>
+          <span class="date">📅 {{ m.date }}</span>
+        </div>
+        <h2 class="mission-title">{{ m.title }}</h2>
+        <div class="skills-required">
+          <span class="skill-tag" *ngFor="let s of m.requiredSkills">{{ s.name }}</span>
+        </div>
+        <div class="mission-footer">
+          <span class="duration">⏱️ {{ m.duration }} hours</span>
+          <button class="btn btn-primary" (click)="applyToMission(m.id!)">Postuler</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state card" *ngIf="missions.length === 0">
+      <span class="empty-icon">🏜️</span>
+      <p>Aucune nouvelle mission disponible pour le moment.</p>
+      <p class="subtitle">Revenez plus tard ou mettez à jour vos compétences.</p>
+    </div>
+  </div>
+
+  <ng-template #loader>
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <p>Recherche des missions...</p>
+    </div>
+  </ng-template>
+</div>

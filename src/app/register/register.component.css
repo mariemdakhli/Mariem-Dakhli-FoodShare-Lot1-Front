@@ -1,0 +1,481 @@
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f7fe;
+  padding: 20px;
+}
+
+.register-card {
+  background: #fff;
+  width: 100%;
+  max-width: 500px; /* Réduit pour être moins large */
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.register-header { text-align: center; margin-bottom: 25px; }
+.logo { color: #4CAF50; font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+.logo-icon { margin-right: 10px; }
+.register-header h2 { font-size: 22px; margin-bottom: 5px; color: #2d3748; }
+.register-header p { font-size: 14px; color: #718096; }
+
+/* Grille pour les champs côte à côte */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.input-group { margin-bottom: 15px; }
+.input-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #4a5568;
+}
+
+.input-group label i { color: #667eea; width: 18px; }
+
+.input-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.input-group input:focus { border-color: #667eea; }
+
+/* Sélecteur de pays */
+.country-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.country-select:focus {
+  border-color: #667eea;
+}
+
+/* Champ téléphone avec code pays et drapeau */
+.phone-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  transition: border-color 0.2s;
+}
+
+.phone-input-wrapper:focus-within {
+  border-color: #667eea;
+}
+
+.country-code-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+  border-radius: 8px 0 0 8px;
+  white-space: nowrap;
+}
+
+.country-code-display .flag-img {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.country-code-display .code {
+  font-weight: 600;
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.country-code-placeholder {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 18px;
+  background: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+  border-radius: 8px 0 0 8px;
+}
+
+.phone-input {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  background: transparent;
+}
+
+.phone-input.with-country {
+  border-radius: 0 8px 8px 0;
+}
+
+/* Sélecteur de pays avec drapeaux */
+.country-select option {
+  font-size: 14px;
+  padding: 8px;
+}
+
+/* Bordure d'erreur pour téléphone */
+.phone-input-wrapper.error-border {
+  border-color: #dc2626 !important;
+}
+
+.phone-input-wrapper.error-border:focus-within {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1) !important;
+}
+
+/* Mot de passe avec œil */
+.pass-wrapper { position: relative; }
+.toggle-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #a0aec0;
+}
+
+/* Messages d'alerte */
+.error-alert {
+  background: #fee;
+  color: #c53030;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #c53030;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.error-alert i {
+  margin-right: 8px;
+  color: #c53030;
+}
+
+.success-alert {
+  background: #f0fdf4;
+  color: #16a34a;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #16a34a;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.success-alert i {
+  margin-right: 8px;
+  color: #16a34a;
+}
+
+/* Textes d'erreur */
+.error-text {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+/* Bordure d'erreur pour les inputs */
+.error-border {
+  border-color: #dc2626 !important;
+}
+
+.error-border:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1) !important;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 12px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.terms-check { font-size: 13px; margin: 10px 0; }
+.footer-link { text-align: center; font-size: 14px; margin-top: 20px; color: #718096; }
+.footer-link a { color: #667eea; text-decoration: none; font-weight: 600; }
+
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; gap: 0; }
+}
+
+
+/* Espacement accru entre les lignes du formulaire */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px; /* Espace horizontal entre colonnes */
+  margin-bottom: 10px; /* Espace vertical entre lignes */
+}
+
+.input-group {
+  margin-bottom: 20px; /* Espace vertical pour les champs seuls (email) */
+}
+
+/* Réduction de la taille des icônes dans les labels */
+.input-group label i {
+  font-size: 0.85rem; /* Plus petit */
+  width: 15px;
+  margin-right: 5px;
+  color: #4CAF50;
+}
+
+/* Style spécifique pour l'icône œil */
+.eye-icon {
+  color: #010a0f !important; /* Couleur bleue */
+}
+
+/* Ajustement des labels pour ne pas être trop longs */
+.input-group label {
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 400;
+  margin-bottom: 8px;
+  color: #4a5568;
+  white-space: nowrap;
+}
+
+/* Label pays plus petit */
+.input-group:has(.custom-country-dropdown) label {
+  font-size: 9px;
+  margin-bottom: 6px;
+}
+
+.pass-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    width: 100%;
+    padding-right: 40px; 
+  }
+
+  .toggle-eye {
+    position: absolute;
+    right: 12px;
+    cursor: pointer;
+    color: #6c757d;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #2c3e50;
+    }
+
+    
+    &.fa-eye-slash::before {
+      content: "\f070"; 
+    }
+    
+    &.fa-eye::before {
+      content: "\f06e"; 
+    }
+  }
+}
+
+.eye-icon {
+  color: #3498db;
+}
+
+/* ========== Custom Country Dropdown with Search ========== */
+.custom-country-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.country-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  min-height: 42px;
+}
+
+.country-dropdown-trigger:hover {
+  border-color: #667eea;
+}
+
+.custom-country-dropdown.open .country-dropdown-trigger {
+  border-color: #667eea;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.selected-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #2d3748;
+}
+
+.selected-text.placeholder {
+  color: #a0aec0;
+}
+
+.trigger-flag {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.dropdown-arrow {
+  color: #a0aec0;
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+
+.dropdown-arrow.rotate {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu - Opens Downward */
+.country-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1.5px solid #667eea;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  z-index: 1000;
+  max-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Search Input in Dropdown */
+.country-search {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 8px;
+}
+
+.search-icon {
+  color: #a0aec0;
+  font-size: 14px;
+}
+
+.country-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  padding: 4px;
+  color: #2d3748;
+}
+
+.country-search-input::placeholder {
+  color: #a0aec0;
+}
+
+/* Country List with Scroll */
+.country-list {
+  overflow-y: auto;
+  max-height: 220px;
+}
+
+.country-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.country-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.country-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.country-list::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Country Option */
+.country-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.country-option:hover {
+  background: #f7fafc;
+}
+
+.country-option.selected {
+  background: #ebf4ff;
+}
+
+.option-flag {
+  width: 24px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.country-name {
+  flex: 1;
+  font-size: 14px;
+  color: #2d3748;
+}
+
+.country-phone {
+  font-size: 13px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.no-results {
+  padding: 20px;
+  text-align: center;
+  color: #a0aec0;
+  font-size: 14px;
+}

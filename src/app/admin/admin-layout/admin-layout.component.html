@@ -1,0 +1,97 @@
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>👑 Admin</h2>
+    </div>
+
+    <!-- User Profile Section -->
+    <div class="user-profile-section" (click)="openProfilePopup()">
+      <div class="user-avatar">
+        <img *ngIf="currentUser?.profilePicture" [src]="currentUser?.profilePicture" alt="Photo de profil">
+        <div *ngIf="!currentUser?.profilePicture" class="avatar-initials">{{ userInitials }}</div>
+      </div>
+      <div class="user-details">
+        <span class="user-fullname">{{ userName || 'Administrateur' }}</span>
+        <span class="user-role">{{ userRole === 'ADMIN' ? 'Administrateur' : 'Utilisateur' }}</span>
+      </div>
+      <i class="fas fa-chevron-right profile-arrow"></i>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="sidebar-link">
+        📊 Dashboard
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active" class="sidebar-link">
+        👥 Utilisateurs
+      </a>
+      <a routerLink="/admin/profile" routerLinkActive="active" class="sidebar-link">
+        👤 Mon Profil
+      </a>
+      <a routerLink="/admin/skills" routerLinkActive="active" class="sidebar-link">
+        🧠 Skills
+      </a>
+      <a routerLink="/admin/missions" routerLinkActive="active" class="sidebar-link">
+        📋 Missions
+      </a>
+      <a routerLink="/admin/assignments" routerLinkActive="active" class="sidebar-link">
+        📊 Suivi des assignations
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <a routerLink="/" class="sidebar-link">
+        🏠 Retour au site
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Contenu principal -->
+  <main class="admin-content">
+    <div class="admin-header">
+      <div class="user-info">
+        <span class="user-name">{{ getUserName() }}</span>
+        <button (click)="logout()" class="logout-btn">Déconnexion</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- Profile Popup Modal -->
+  <div class="profile-popup-overlay" *ngIf="showProfilePopup" (click)="closeProfilePopup()">
+    <div class="profile-popup" (click)="$event.stopPropagation()">
+      <button class="popup-close" (click)="closeProfilePopup()">✕</button>
+
+      <div class="popup-header">
+        <div class="popup-avatar">
+          <img *ngIf="currentUser?.profilePicture" [src]="currentUser?.profilePicture" alt="Photo de profil">
+          <div *ngIf="!currentUser?.profilePicture" class="popup-avatar-initials">{{ userInitials }}</div>
+        </div>
+        <h3>{{ userName }}</h3>
+        <span class="popup-role">{{ userRole === 'ADMIN' ? 'Administrateur' : 'Utilisateur' }}</span>
+      </div>
+
+      <div class="popup-body" *ngIf="currentUser">
+        <div class="popup-info-item">
+          <i class="fas fa-envelope"></i>
+          <span>{{ currentUser.email }}</span>
+        </div>
+        <div class="popup-info-item" *ngIf="currentUser.phoneNumber">
+          <i class="fas fa-phone"></i>
+          <span>{{ currentUser.phoneNumber }}</span>
+        </div>
+        <div class="popup-info-item" *ngIf="currentUser.address">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ currentUser.address }}</span>
+        </div>
+      </div>
+
+      <div class="popup-footer">
+        <button class="btn-view-full" (click)="goToFullProfile()">
+          Voir le profil complet
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

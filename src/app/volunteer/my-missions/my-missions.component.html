@@ -1,0 +1,105 @@
+<div class="my-missions-container">
+  <header class="page-header">
+    <h1>📋 Mes Missions</h1>
+    <p>Gérez vos engagements et suivez votre impact.</p>
+  </header>
+
+  <div class="tabs-content">
+    <section class="mission-section" *ngIf="activeMissions.length > 0">
+      <h2 class="section-title">En cours ({{ activeMissions.length }})</h2>
+      <div class="table-container" *ngIf="!loading; else loader">
+        <table class="missions-table">
+          <thead>
+            <tr>
+              <th>Statut</th>
+              <th>Titre</th>
+              <th>Lieu</th>
+              <th>Date</th>
+              <th>Durée</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of activeMissions">
+              <td>
+                <span class="assignment-status" [class]="getAssignmentStatusClass(a)">
+                  {{ getAssignmentStatus(a) }}
+                </span>
+              </td>
+              <td class="mission-title">{{ a.mission.title }}</td>
+              <td>📍 {{ a.mission.location }}</td>
+              <td>{{ a.mission.date }}</td>
+              <td>⏱️ {{ a.mission.duration }}h</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-primary btn-sm" (click)="viewMission(a.mission.id!)" title="Voir les détails">
+                    👁️
+                  </button>
+                  <button class="btn btn-success btn-sm" (click)="markAsComplete(a.id!)" title="Marquer comme terminée">
+                    ✅
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="deleteMission(a.id!)" title="Supprimer">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mission-section" *ngIf="completedMissions.length > 0">
+      <h2 class="section-title">Historique ({{ completedMissions.length }})</h2>
+      <div class="table-container" *ngIf="!loading">
+        <table class="missions-table">
+          <thead>
+            <tr>
+              <th>Statut</th>
+              <th>Titre</th>
+              <th>Lieu</th>
+              <th>Date</th>
+              <th>Durée</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of completedMissions" class="completed-row">
+              <td>
+                <span class="assignment-status" [class]="getAssignmentStatusClass(a)">
+                  {{ getAssignmentStatus(a) }}
+                </span>
+              </td>
+              <td class="mission-title">{{ a.mission.title }}</td>
+              <td>📍 {{ a.mission.location }}</td>
+              <td>{{ a.mission.date }}</td>
+              <td>⏱️ {{ a.mission.duration }}h effectuées</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-primary btn-sm" (click)="viewMission(a.mission.id!)" title="Voir les détails">
+                    👁️
+                  </button>
+                  <button class="btn btn-success btn-sm"
+        (click)="markAsComplete(a.id!)"
+        title="Terminer la mission">
+  ✅ Terminer
+</button>
+                  <button class="btn btn-danger btn-sm" (click)="deleteMission(a.id!)" title="Supprimer">
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <ng-template #loader>
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <p>Chargement de vos missions...</p>
+    </div>
+  </ng-template>
+</div>

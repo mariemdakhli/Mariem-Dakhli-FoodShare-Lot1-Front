@@ -1,0 +1,232 @@
+<div class="users-container">
+  <!-- SUCCESS MESSAGE -->
+  <div class="success-message" *ngIf="showSuccessMessage">
+    {{ successMessage }}
+  </div>
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1>👥 Gestion des utilisateurs</h1>
+    <div class="header-actions">
+      <button class="btn-auto-assign" (click)="openAutoAssignModal()" title="Auto-assign">
+        🤖
+      </button>
+    </div>
+  </div>
+  
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" (click)="showVolunteers = true">📋 Volontaires</button>
+    <button class="tab" (click)="openAddSkillModal()">🏷️ Skills Management</button>
+  </div>
+  
+  <!-- ==================== VOLUNTEERS SECTION ==================== -->
+  <div class="volunteers-section">
+    <div class="section-header">
+      <h2>📋 Liste des volontaires</h2>
+      <div class="search-box">
+        <input type="text" placeholder="🔍 Rechercher..." [(ngModel)]="searchTerm" (input)="filterVolunteers()">
+      </div>
+    </div>
+    
+    <div class="table-card">
+      <div *ngIf="isLoading" class="loading">Chargement...</div>
+      
+      <div class="table-wrapper" *ngIf="!isLoading">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Volontaire</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Heures</th>
+              <th>Badge</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let volunteer of filteredVolunteers">
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">{{ volunteer.firstName.charAt(0) }}{{ volunteer.lastName.charAt(0) }}</div>
+                  <div class="user-info">
+                    <strong>{{ volunteer.firstName }} {{ volunteer.lastName }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>{{ volunteer.email }}</td>
+              <td>{{ volunteer.phoneNumber || '-' }}</td>
+              <td>{{ volunteer.totalHours || 0 }}h</td>
+              <td>
+                <span class="badge" [class.badge-bronze]="volunteer.badge === 'BRONZE'" [class.badge-silver]="volunteer.badge === 'SILVER'" [class.badge-gold]="volunteer.badge === 'GOLD'">
+                  {{ volunteer.badge || 'BRONZE' }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class.status-active]="volunteer.enabled" [class.status-inactive]="!volunteer.enabled">
+                  {{ volunteer.enabled ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button title="Voir missions" class="btn-icon btn-missions" (click)="viewVolunteerAssignments(volunteer)">📋</button>
+                  <button title="Assigner mission" class="btn-icon btn-assign" (click)="openAssignmentModal(volunteer)">➕</button>
+                  <button title="Activer/Désactiver" class="btn-icon btn-toggle" (click)="toggleUserStatus(volunteer)">{{ volunteer.enabled ? '🔴' : '🟢' }}</button>
+                  <button title="Supprimer" class="btn-icon btn-delete" (click)="deleteUser(volunteer.id, volunteer.firstName)">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SKILLS MODAL ==================== -->
+<div class="modal-overlay" *ngIf="isSkillModalOpen" (click)="closeSkillModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditingSkill ? '✏️ Modifier la compétence' : '➕ Ajouter une compétence' }}</h2>
+      <button class="btn-close" (click)="closeSkillModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="skillForm" (ngSubmit)="saveSkill()">
+        <div class="form-group">
+          <label>Nom de la compétence</label>
+          <input type="text" formControlName="name" placeholder="Ex: Collecte alimentaire">
+        </div>
+        <div class="skills-list">
+          <h4>Compétences existantes :</h4>
+          <div class="skill-tags">
+            <span *ngFor="let skill of skills" class="skill-tag">
+              {{ skill.name }}
+              <button type="button" class="remove-skill" (click)="deleteSkill(skill.id, skill.name)">✖</button>
+            </span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeSkillModal()" title="Annuler">✖</button>
+          <button type="submit" class="btn-submit" [disabled]="skillForm.invalid" title="{{ isEditingSkill ? 'Enregistrer' : 'Ajouter' }}">{{ isEditingSkill ? '💾' : '➕' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ASSIGN MISSION MODAL ==================== -->
+<div class="modal-overlay" *ngIf="isAssignmentModalOpen" (click)="closeAssignmentModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>📋 Assigner une mission à {{ selectedVolunteerName }}</h2>
+      <button class="btn-close" (click)="closeAssignmentModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="assignmentForm" (ngSubmit)="assignMission()">
+        <div class="form-group">
+          <label>Sélectionner une mission</label>
+          <select formControlName="missionId">
+            <option value="">-- Choisir une mission --</option>
+            <option *ngFor="let mission of missions" [value]="mission.id">{{ mission.title }} - {{ mission.location }}</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeAssignmentModal()" title="Annuler">✖</button>
+          <button type="submit" class="btn-submit" [disabled]="assignmentForm.invalid" title="Assigner">📋</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTO ASSIGN MODAL ==================== -->
+<div class="modal-overlay" *ngIf="isAutoAssignModalOpen" (click)="closeAutoAssignModal()">
+  <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>🤖 Auto-assignation des missions</h2>
+      <button class="btn-close" (click)="closeAutoAssignModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Sélectionnez une mission pour lancer l'assignation automatique basée sur les compétences.</p>
+      <div class="missions-auto-list">
+        <div class="auto-mission-card" *ngFor="let mission of autoAssignMissions">
+          <div class="auto-mission-info">
+            <h4>{{ mission.title }}</h4>
+            <p>📍 {{ mission.location }} | 📅 {{ mission.date }} | ⏱️ {{ mission.duration }}h</p>
+          </div>
+          <button class="btn-auto" (click)="runAutoAssign(mission.id)" title="Lancer auto-assign">🚀</button>
+        </div>
+        <div *ngIf="autoAssignMissions.length === 0" class="no-missions">Aucune mission en attente d'assignation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VIEW ASSIGNMENTS MODAL ==================== -->
+<div class="modal-overlay" *ngIf="isAssignmentsModalOpen" (click)="closeAssignmentsModal()">
+  <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>📋 Missions de {{ selectedVolunteerName }}</h2>
+      <button class="btn-close" (click)="closeAssignmentsModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="assignments-list">
+        <div class="assignment-card" *ngFor="let assignment of selectedVolunteerAssignments">
+          <div class="assignment-info">
+            <h4>{{ assignment.mission?.title || 'Mission' }}</h4>
+            <p>📍 {{ assignment.mission?.location }}</p>
+            <p>⏱️ Durée: {{ assignment.mission?.duration }}h</p>
+            <p>📌 Statut: <span [class]="getMissionStatusClass(assignment.mission?.status || '')">{{ getMissionStatusLabel(assignment.mission?.status || '') }}</span></p>
+          </div>
+          <div class="assignment-status">
+            <span *ngIf="assignment.mission?.status === 'COMPLETED'" class="completed-badge">✅ Mission terminée</span>
+            <span *ngIf="assignment.mission?.status === 'ASSIGNED'" class="pending-badge">⏳ En cours</span>
+          </div>
+        </div>
+        <div *ngIf="selectedVolunteerAssignments.length === 0" class="no-assignments">Aucune mission assignée</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE USER CONFIRM MODAL -->
+<div class="delete-modal" *ngIf="showDeleteUserModal">
+  <div class="modal-content delete-modal-content">
+    <div class="modal-icon">⚠️</div>
+    <h3>Confirmer la suppression</h3>
+    <p>Êtes-vous sûr de vouloir supprimer l'utilisateur "<strong>{{ userToDelete?.firstName }} {{ userToDelete?.lastName }}</strong>" ?</p>
+    <p class="warning-text">Cette action est irréversible.</p>
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="cancelDeleteUser()">Annuler</button>
+      <button class="delete-confirm-btn" (click)="confirmDeleteUser()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE SKILL CONFIRM MODAL -->
+<div class="delete-modal" *ngIf="showDeleteSkillModal">
+  <div class="modal-content delete-modal-content">
+    <div class="modal-icon">⚠️</div>
+    <h3>Confirmer la suppression</h3>
+    <p>Êtes-vous sûr de vouloir supprimer la compétence "<strong>{{ skillToDelete?.name }}</strong>" ?</p>
+    <p class="warning-text">Cette action est irréversible.</p>
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="cancelDeleteSkill()">Annuler</button>
+      <button class="delete-confirm-btn" (click)="confirmDeleteSkill()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOGGLE STATUS CONFIRM MODAL -->
+<div class="delete-modal" *ngIf="showToggleStatusModal">
+  <div class="modal-content delete-modal-content">
+    <div class="modal-icon">⚠️</div>
+    <h3>Confirmer le changement de statut</h3>
+    <p>Êtes-vous sûr de vouloir {{ userToToggle?.enabled ? 'désactiver' : 'activer' }} le compte de "<strong>{{ userToToggle?.firstName }} {{ userToToggle?.lastName }}</strong>" ?</p>
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="cancelToggleStatus()">Annuler</button>
+      <button class="delete-confirm-btn" (click)="confirmToggleStatus()">Confirmer</button>
+    </div>
+  </div>
+</div>
